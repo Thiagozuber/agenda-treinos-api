@@ -1,0 +1,25 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-SenhaForte123!}"
+    ports:
+      - "1433:1433"
+    volumes:
+      - agenda-treinos-data:/var/opt/mssql
+
+  api:
+    build: .
+    depends_on:
+      - db
+    environment:
+      ConnectionStrings__Default: "Server=db,1433;Database=AgendaTreinos;User Id=sa;Password=${MSSQL_SA_PASSWORD:-SenhaForte123!};TrustServerCertificate=True"
+      Jwt__Key: "${JWT_KEY:-chave-de-demonstracao-troque-em-producao-123456}"
+      DemoUser__Username: "${DEMO_USERNAME:-demo}"
+      DemoUser__Password: "${DEMO_PASSWORD:-demo123}"
+    ports:
+      - "8080:8080"
+
+volumes:
+  agenda-treinos-data:
